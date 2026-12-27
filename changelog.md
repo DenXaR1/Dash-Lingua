@@ -1,3 +1,10 @@
+# v1.0.0-beta.4
+
+- About 430 game strings translated, using the game's own English text.
+- Translation now works on every screen, not just a few.
+- Popups keep their colored words.
+- Fixed tiny titles such as Stats.
+
 # v1.0.0-beta.3
 
 - Fixed uneven text size on buttons.
