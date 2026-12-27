@@ -1,0 +1,43 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "denxar.dash_lingua",
+	"name": "Dash Lingua",
+	"version": "v1.0.0-beta.1",
+	"developer": "DenXaR",
+	"description": "Plays Geometry Dash in Russian. Ukrainian is coming later.",
+	"links": {
+		"source": "https://github.com/DenXaR1/Dash-Lingua"
+	},
+	"resources": {
+		"files": [
+			"resources/fonts/*",
+			"resources/lang/*"
+		]
+	},
+	"tags": [
+		"enhancement",
+		"interface",
+		"offline"
+	],
+	"settings": {
+		"language": {
+			"name": "Language",
+			"description": "Language of the game. Close and open a screen to see the change.",
+			"type": "string",
+			"default": "Russian",
+			"one-of": ["English", "Russian"]
+		},
+		"copy-missing": {
+			"name": "Copy Missing Text",
+			"description": "For testing. Copies English text that has no translation yet to your clipboard.",
+			"type": "bool",
+			"default": false
+		}
+	}
+}
