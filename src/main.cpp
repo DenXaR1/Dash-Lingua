@@ -17,7 +17,7 @@ class $modify(LinguaAlert, FLAlertLayer) {
         std::string m_body;
     };
 
-    bool init(FLAlertLayerProtocol* delegate, char const* title, gd::string desc,
+    bool init(FLAlertLayerProtocol* delegate, char const* title, std::string desc,
               char const* btn1, char const* btn2, float width, bool scroll,
               float height, float textScale) {
         std::string body = desc;
