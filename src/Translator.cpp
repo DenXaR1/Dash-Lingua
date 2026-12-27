@@ -175,7 +175,7 @@ namespace lingua {
         // Only their buttons are translated.
         bool holdsPlayerText(CCNode* node) {
             return typeinfo_cast<CommentCell*>(node) || typeinfo_cast<LevelCell*>(node)
-                || typeinfo_cast<GJScoreCell*>(node) || typeinfo_cast<GJUserCell*>(node)
+                || typeinfo_cast<GJScoreCell*>(node)
                 || typeinfo_cast<GJMessageCell*>(node) || typeinfo_cast<GJRequestCell*>(node)
                 || typeinfo_cast<SongCell*>(node) || typeinfo_cast<CustomSongCell*>(node)
                 || typeinfo_cast<CustomSongWidget*>(node) || typeinfo_cast<LevelListCell*>(node);
