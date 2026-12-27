@@ -81,7 +81,8 @@ def build(name, cfg):
         while height < y + row + 2:
             height *= 2
         atlas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-        lines = [f'info face="{name}" size={round(cfg["cap"] / div)} bold=0 italic=0',
+        lines = [f'info face="{name}" size={round(cfg["cap"] / div)} bold=0 italic=0 '
+                 f'charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1',
                  f'common lineHeight={round(cfg["line"] / div)} base={round(cfg["baseline"] / div)} '
                  f'scaleW={width} scaleH={height} pages=1 packed=0',
                  f'page id=0 file="{name}{suffix}.png"',
