@@ -1,12 +1,36 @@
 #include "Translator.hpp"
+#include <Geode/modify/AccountLayer.hpp>
 #include <Geode/modify/FLAlertLayer.hpp>
 #include <Geode/modify/OptionsLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
+#include <Geode/modify/StatsLayer.hpp>
 
 using namespace geode::prelude;
 
 class $modify(LinguaOptionsLayer, OptionsLayer) {
     void customSetup() {
         OptionsLayer::customSetup();
+        lingua::watch(this);
+    }
+};
+
+class $modify(LinguaAccountLayer, AccountLayer) {
+    void customSetup() {
+        AccountLayer::customSetup();
+        lingua::watch(this);
+    }
+};
+
+class $modify(LinguaStatsLayer, StatsLayer) {
+    void customSetup() {
+        StatsLayer::customSetup();
+        lingua::watch(this);
+    }
+};
+
+class $modify(LinguaPauseLayer, PauseLayer) {
+    void customSetup() {
+        PauseLayer::customSetup();
         lingua::watch(this);
     }
 };

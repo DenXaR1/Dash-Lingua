@@ -53,8 +53,16 @@ namespace lingua {
             }
         }
 
+        // Names that must stay as they are, even if they look like game text.
+        bool isPlayerText(std::string const& text) {
+            if (text == std::string(GameManager::get()->m_playerName)) return true;
+            auto play = PlayLayer::get();
+            return play && play->m_level && text == std::string(play->m_level->m_levelName);
+        }
+
         void translateLabel(CCLabelBMFont* label) {
             std::string current = label->getString();
+            if (isPlayerText(current)) return;
             auto translation = find(current);
             if (!translation) {
                 reportMissing(current);
@@ -66,9 +74,12 @@ namespace lingua {
             auto width = static_cast<CCFloat*>(label->getUserObject("width"_spr));
             if (!scale) {
                 scale = CCFloat::create(label->getScale());
-                bool onButton = typeinfo_cast<ButtonSprite*>(label->getParent()) != nullptr;
-                width = CCFloat::create(
-                    label->getContentSize().width * label->getScale() * (onButton ? 1.f : 1.25f)
+                // On a button the new text may use the whole button, even if
+                // the English word was much shorter than that.
+                auto button = typeinfo_cast<ButtonSprite*>(label->getParent());
+                width = CCFloat::create(button
+                    ? button->getContentSize().width - 14.f
+                    : label->getContentSize().width * label->getScale() * 1.1f
                 );
                 label->setUserObject("scale"_spr, scale);
                 label->setUserObject("width"_spr, width);
@@ -132,12 +143,12 @@ namespace lingua {
 
     void reportMissing(std::string const& english) {
         if (!Mod::get()->getSettingValue<bool>("copy-missing")) return;
-        bool letters = false;
+        int letters = 0;
         for (unsigned char c : english) {
             if (c >= 128) return; // already translated
-            if (std::isalpha(c)) letters = true;
+            if (std::isalpha(c)) ++letters;
         }
-        if (!letters || !s_missing.insert(english).second) return;
+        if (letters < 2 || !s_missing.insert(english).second) return;
 
         std::string all;
         for (auto const& text : s_missing) all += text + "\n---\n";

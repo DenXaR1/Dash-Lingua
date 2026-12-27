@@ -1,3 +1,9 @@
+# v1.0.0-beta.3
+
+- Fixed uneven text size on buttons.
+- Translated Parental, Menu Music and the video options.
+- First try at the pause menu, account and stats screens.
+
 # v1.0.0-beta.2
 
 - Fixed a crash when opening translated menus.

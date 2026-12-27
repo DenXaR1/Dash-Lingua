@@ -8,9 +8,9 @@ CHARS = [*range(32, 127), 0x401, 0x404, 0x406, 0x407, *range(0x410, 0x450),
 
 # All sizes are in UHD pixels. cap = height of a capital without the outline.
 FONTS = {
-    "dlBig":  dict(ttf="Rubik", weight="Black", cap=84, line=128, baseline=110,
+    "dlBig":  dict(ttf="Rubik", weight="Black", cap=76, line=128, baseline=106,
                    stroke=7, shadow=6, fill=((255, 255, 255), (255, 255, 255))),
-    "dlGold": dict(ttf="Rubik", weight="Black", cap=82, line=96, baseline=90,
+    "dlGold": dict(ttf="Rubik", weight="Black", cap=74, line=96, baseline=86,
                    stroke=7, shadow=5, fill=((255, 232, 80), (255, 142, 0))),
     "dlChat": dict(ttf="Arimo", weight="Regular", cap=43, line=72, baseline=55,
                    stroke=0, shadow=0, fill=((255, 255, 255), (255, 255, 255))),
