@@ -17,7 +17,7 @@ If you find English text that is missing:
 
 The game's own fonts have no full Cyrillic, so translated text uses:
 
-- [Rubik](https://github.com/google/fonts/tree/main/ofl/rubik) Black, for buttons and titles
+- [M PLUS Rounded 1c](https://github.com/google/fonts/tree/main/ofl/mplusrounded1c) Black, for buttons and titles
 - [Arimo](https://github.com/google/fonts/tree/main/ofl/arimo), for longer text
 
 Both use the SIL Open Font License (see `resources/fonts`).

@@ -8,23 +8,25 @@ CHARS = [*range(32, 127), 0x401, 0x404, 0x406, 0x407, *range(0x410, 0x450),
 
 # All sizes are in UHD pixels. cap = height of a capital without the outline.
 FONTS = {
-    "dlBig":  dict(ttf="Rubik", weight="Black", cap=78, line=134, baseline=111,
+    "dlBig":  dict(ttf="MPlusRounded", weight=None, caps=True, cap=78, line=134, baseline=111,
                    stroke=7, shadow=6, fill=((255, 255, 255), (255, 255, 255))),
-    "dlGold": dict(ttf="Rubik", weight="Black", cap=72, line=110, baseline=99,
+    "dlGold": dict(ttf="MPlusRounded", weight=None, caps=True, cap=72, line=110, baseline=99,
                    stroke=7, shadow=5, fill=((255, 232, 80), (255, 142, 0))),
     "dlChat": dict(ttf="Arimo", weight="Regular", cap=42, line=66, baseline=58,
                    stroke=0, shadow=0, fill=((255, 255, 255), (255, 255, 255))),
 }
 
-def load(cfg):
+def load(cfg, scale=1.0):
     size = 100
     for _ in range(2):
         f = ImageFont.truetype(f"tools/fonts/{cfg['ttf']}.ttf", size)
-        f.set_variation_by_name(cfg["weight"])
+        if cfg["weight"]:
+            f.set_variation_by_name(cfg["weight"])
         box = f.getbbox("H", anchor="ls")
         size = round(size * cfg["cap"] / -box[1])
-    f = ImageFont.truetype(f"tools/fonts/{cfg['ttf']}.ttf", size)
-    f.set_variation_by_name(cfg["weight"])
+    f = ImageFont.truetype(f"tools/fonts/{cfg['ttf']}.ttf", round(size * scale))
+    if cfg["weight"]:
+        f.set_variation_by_name(cfg["weight"])
     return f
 
 def glyph(f, cfg, ch):
@@ -63,7 +65,16 @@ def glyph(f, cfg, ch):
 
 def build(name, cfg):
     f = load(cfg)
-    glyphs = [(c, *glyph(f, cfg, chr(c))) for c in CHARS]
+    # The game's Pusab draws lowercase letters as small capitals; do the same.
+    small = load(cfg, 0.82) if cfg.get("caps") else None
+
+    def draw(c):
+        ch = chr(c)
+        if small and ch.islower():
+            return glyph(small, cfg, ch.upper())
+        return glyph(f, cfg, ch)
+
+    glyphs = [(c, *draw(c)) for c in CHARS]
     for suffix, div, width in (("-uhd", 1, 2048), ("-hd", 2, 1024), ("", 4, 512)):
         x = y = row = 2
         row = 0

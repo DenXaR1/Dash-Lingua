@@ -1,3 +1,11 @@
+# v1.0.0-beta.5
+
+- New rounder font, with small capitals like the game's own.
+- Shorter translations, and text no longer grows out of its buttons.
+- Translated the search screen: difficulties, lengths, the text box hint.
+- Added more words for other screens.
+- Much less English flashing when a screen opens.
+
 # v1.0.0-beta.4
 
 - About 430 game strings translated, using the game's own English text.

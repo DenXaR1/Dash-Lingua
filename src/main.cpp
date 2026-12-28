@@ -1,4 +1,5 @@
 #include "Translator.hpp"
+#include <Geode/modify/AppDelegate.hpp>
 #include <Geode/modify/CCScheduler.hpp>
 #include <Geode/modify/FLAlertLayer.hpp>
 
@@ -10,6 +11,14 @@ class $modify(CCScheduler) {
     void update(float dt) {
         CCScheduler::update(dt);
         lingua::tick();
+    }
+};
+
+// A new screen is translated before its first frame, so no English shows.
+class $modify(AppDelegate) {
+    void willSwitchToScene(CCScene* scene) {
+        AppDelegate::willSwitchToScene(scene);
+        lingua::translateScene(scene);
     }
 };
 
@@ -33,6 +42,7 @@ class $modify(LinguaAlert, FLAlertLayer) {
 
     void show() {
         FLAlertLayer::show();
+        lingua::tick();
         // Level descriptions and comments are popups too. Only bodies that are
         // exactly a game message get replaced.
         if (!lingua::enabled() || m_fields->m_body.size() < 12) return;

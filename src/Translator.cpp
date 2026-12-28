@@ -130,6 +130,23 @@ namespace lingua {
             return nullptr;
         }
 
+        // The label goes back to the game font when the game puts text we
+        // don't translate into it.
+        void restoreFont(CCLabelBMFont* label) {
+            auto font = static_cast<CCString*>(label->getUserObject("font"_spr));
+            auto scale = static_cast<CCFloat*>(label->getUserObject("scale"_spr));
+            if (!font || !scale) return;
+            std::string text = label->getString();
+            for (unsigned char c : text) {
+                if (c >= 128) return; // still our translation
+            }
+            if (std::string(label->getFntFile()) == font->getCString()) return;
+            label->setString("");
+            label->setFntFile(font->getCString());
+            label->setString(text.c_str());
+            label->setScale(scale->getValue());
+        }
+
         void translateLabel(CCLabelBMFont* label) {
             std::string current = label->getString();
             if (current.empty() || s_playerText.count(current)) return;
@@ -137,38 +154,88 @@ namespace lingua {
             if (!font) return;
             auto translation = find(current);
             if (!translation) {
+                restoreFont(label);
                 reportMissing(current);
                 return;
             }
-
-            // Remember the size of the English text, so the new text fits there.
-            auto scale = static_cast<CCFloat*>(label->getUserObject("scale"_spr));
-            auto width = static_cast<CCFloat*>(label->getUserObject("width"_spr));
-            if (!scale) {
-                scale = CCFloat::create(label->getScale());
-                // On a button the new text may use the whole button. Other text
-                // may grow a bit, so short titles don't end up tiny.
-                auto button = typeinfo_cast<ButtonSprite*>(label->getParent());
-                float english = label->getContentSize().width * label->getScale();
-                width = CCFloat::create(button
-                    ? button->getContentSize().width - 14.f
-                    : std::max(english * 1.35f, std::min(english * 2.5f, 150.f))
-                );
-                label->setUserObject("scale"_spr, scale);
-                label->setUserObject("width"_spr, width);
-            }
-
             auto text = plain(*translation);
+            // Keep two-line labels such as "Easy\nDemon" on two lines.
+            if (current.find('\n') != std::string::npos && text.find('\n') == std::string::npos) {
+                if (auto space = text.find(' '); space != std::string::npos) text[space] = '\n';
+            }
+            if (text == current) return;
+
+            // Remember how the game drew it, so the new text takes the same room.
+            auto scale = static_cast<CCFloat*>(label->getUserObject("scale"_spr));
+            auto original = static_cast<CCString*>(label->getUserObject("font"_spr));
+            if (!scale || !original) {
+                scale = CCFloat::create(label->getScale());
+                original = CCString::create(label->getFntFile());
+                label->setUserObject("scale"_spr, scale);
+                label->setUserObject("font"_spr, original);
+            }
+            label->setString("");
+            label->setFntFile(original->getCString());
+            label->setString(current.c_str());
+            float english = label->getContentSize().width * scale->getValue();
+
+            // A button may use its whole face. Other text may grow only a
+            // little, or it runs into icons and neighbouring text.
+            auto button = typeinfo_cast<ButtonSprite*>(label->getParent());
+            float room = button
+                ? std::max(button->getContentSize().width - 14.f, english)
+                : english * (english < 60.f ? 1.2f : 1.08f);
+
             label->setString("");
             label->setFntFile(font);
             label->setString(text.c_str());
 
             auto newScale = scale->getValue();
             auto newWidth = label->getContentSize().width;
-            if (newWidth * newScale > width->getValue() && newWidth > 0.f) {
-                newScale = width->getValue() / newWidth;
+            if (newWidth * newScale > room && newWidth > 0.f) {
+                newScale = room / newWidth;
             }
             label->setScale(newScale);
+        }
+
+        // The grey hint in an empty text box. What the player types is left alone.
+        void translateHint(CCTextInputNode* input) {
+            auto label = input->m_textLabel;
+            if (!label || input->m_caption.empty()) return;
+            std::string hint = input->m_caption;
+            auto translation = find(hint);
+            if (!translation) {
+                reportMissing(hint);
+                return;
+            }
+            auto original = static_cast<CCString*>(label->getUserObject("font"_spr));
+            bool empty = !input->m_textField || std::string(input->m_textField->getString()).empty();
+            if (!empty) {
+                // The player is typing: give the box its own font again.
+                if (original && std::string(label->getFntFile()) != original->getCString()) {
+                    std::string typed = label->getString();
+                    label->setString("");
+                    label->setFntFile(original->getCString());
+                    label->setString(typed.c_str());
+                    input->refreshLabel();
+                }
+                return;
+            }
+            if (std::string(label->getString()) != hint) return;
+            auto font = fontFor(label->getFntFile());
+            if (!font) return;
+            if (!original) {
+                label->setUserObject("font"_spr, CCString::create(label->getFntFile()));
+            }
+            float room = label->getContentSize().width * label->getScale() * 1.08f;
+            auto text = plain(*translation);
+            label->setString("");
+            label->setFntFile(font);
+            label->setString(text.c_str());
+            float width = label->getContentSize().width;
+            if (width * label->getScale() > room && width > 0.f) {
+                label->setScale(room / width);
+            }
         }
 
         // These rows show names, titles and messages written by players.
@@ -202,8 +269,11 @@ namespace lingua {
 
         void translateTree(CCNode* node, bool buttonsOnly) {
             if (!node->isVisible()) return;
-            // Text boxes hold what the player typed.
-            if (typeinfo_cast<CCTextInputNode*>(node) || typeinfo_cast<TextArea*>(node)) return;
+            if (auto input = typeinfo_cast<CCTextInputNode*>(node)) {
+                translateHint(input);
+                return;
+            }
+            if (typeinfo_cast<TextArea*>(node)) return;
             // Nodes added by mods have a "/" in their ID.
             if (node->getID().find('/') != std::string::npos) return;
 
@@ -269,10 +339,8 @@ namespace lingua {
         utils::clipboard::write(all);
     }
 
-    void tick() {
-        if (!enabled()) return;
-        auto scene = CCDirector::get()->getRunningScene();
-        if (!scene) return;
+    void translateScene(CCScene* scene) {
+        if (!scene || !enabled()) return;
 
         s_playerText.clear();
         remember(GameManager::get()->m_playerName);
@@ -280,7 +348,24 @@ namespace lingua {
             remember(play->m_level->m_levelName);
             remember(play->m_level->m_creatorName);
         }
-        translateTree(scene, false);
+        // A fade between screens draws both of them without them being its
+        // children, and may keep the new one hidden for a moment.
+        CCScene* scenes[] = { scene, nullptr, nullptr };
+        if (auto transition = typeinfo_cast<CCTransitionScene*>(scene)) {
+            scenes[1] = transition->m_pOutScene;
+            scenes[2] = transition->m_pInScene;
+        }
+        for (auto each : scenes) {
+            if (!each) continue;
+            auto children = each->getChildren();
+            for (unsigned int i = 0; i < each->getChildrenCount(); ++i) {
+                translateTree(static_cast<CCNode*>(children->objectAtIndex(i)), false);
+            }
+        }
+    }
+
+    void tick() {
+        translateScene(CCDirector::get()->getRunningScene());
     }
 
     CCNode* makeText(std::string const& text, float width) {

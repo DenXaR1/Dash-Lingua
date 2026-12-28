@@ -15,6 +15,9 @@ namespace lingua {
     // Translates every known label on the current screen.
     void tick();
 
+    // The same for a screen that is about to be shown.
+    void translateScene(cocos2d::CCScene* scene);
+
     // Draws wrapped, centered text and keeps the color tags.
     cocos2d::CCNode* makeText(std::string const& text, float width);
 }
